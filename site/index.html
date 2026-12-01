@@ -25,7 +25,7 @@ let events=[], i=0;
 const fmt=(d,o)=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,...o}).format(d);
 // The "business day" rolls over at 3 a.m.
 const day=d=>fmt(new Date(d.getTime()-3*36e5),{year:"numeric",month:"2-digit",day:"2-digit"});
-const when=e=>fmt(new Date(e.start),{weekday:"short",month:"short",day:"numeric"})+"  |  "+fmt(new Date(e.start),{hour:"numeric",minute:"2-digit"});
+const when=e=>day(new Date(e.start))<day(new Date())?"Now through "+fmt(new Date(e.end),{month:"short",day:"numeric"}):fmt(new Date(e.start),{weekday:"short",month:"short",day:"numeric"})+"  |  "+fmt(new Date(e.start),{hour:"numeric",minute:"2-digit"});
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`scale(${s})`}
 function show(p,e){$(p+"img").src=e.image||"";$(p+"name").textContent=e.name;$(p+"info").textContent=when(e)+(e.price?"  |  "+e.price:"")}
 function render(){
