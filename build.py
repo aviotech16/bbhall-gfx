@@ -1,5 +1,6 @@
 """Read bbhall.ca events and write site/events.json."""
 import json, re, sys, time, urllib.request
+import segno
 from datetime import datetime, timezone
 
 LIST = "https://www.bbhall.ca/eventsbracebridgehall"
@@ -12,6 +13,9 @@ def get(url):
         except Exception:
             if attempt == 2: raise
             time.sleep(5)
+
+def qr(url):
+    return segno.make(url, error="m").svg_data_uri(scale=8, border=3, dark="#000000", light="#ffffff")
 
 def parse(html):
     for block in re.findall(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html, re.S):
@@ -41,7 +45,10 @@ def main():
     for url in links:
         try:
             ev = parse(get(url))
-            if ev: events.append(ev)
+            if ev:
+                ev["url"] = url
+                ev["qr"] = qr(url)
+                events.append(ev)
         except Exception as e:
             failed.append(f"{url}: {e}")
     # Fail loudly so the last good page stays online.

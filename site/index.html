@@ -10,14 +10,20 @@ body{background:#000;overflow:hidden;color:#fff;font-family:Poppins,Montserrat,A
 .panel{position:absolute;top:0;height:1080px;display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
 #main{left:0;width:1152px}#side{left:1152px;width:768px;border-left:4px solid #fff;background:rgba(0,0,0,.55)}
 h1{font-size:88px;letter-spacing:.12em;line-height:1.3}h2{font-size:50px}
-.poster{flex:1;min-height:0;width:100%;margin:12px 0;object-fit:contain}
+.row{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:28px;margin:12px 0}
+.poster{flex:0 1 auto;min-width:0;height:100%;width:auto;max-width:100%;object-fit:contain}
+.qr{flex:none;display:none;flex-direction:column;align-items:center;gap:10px;font-weight:700;letter-spacing:.06em}
+.qr img{display:block;background:#fff;border-radius:10px}
+#main .qr{width:250px;font-size:26px}#main .qr img{width:250px;height:250px}
+#side .qr{width:170px;font-size:18px}#side .qr img{width:170px;height:170px}
+.hasqr .qr{display:flex}
 .name{font-size:44px;font-weight:700;line-height:1.2;max-height:106px;overflow:hidden}
 .info{font-size:36px;margin-top:6px}#logo{height:160px}
 .full #main{width:1920px}.full #side{display:none}
 </style></head><body>
 <div id="stage"><div class="glow"></div><div class="glow g2"></div>
-<div class="panel" id="main"><h1 id="head"></h1><img class="poster" id="mimg" alt=""><div class="name" id="mname"></div><div class="info" id="minfo"></div></div>
-<div class="panel" id="side"><img id="logo" alt="Bracebridge Hall" src="https://static.wixstatic.com/media/c00b72_1ae90826052540449137dd100688e760~mv2.png"><h2>COMING UP</h2><img class="poster" id="simg" alt=""><div class="name" id="sname"></div><div class="info" id="sinfo"></div></div>
+<div class="panel" id="main"><h1 id="head"></h1><div class="row" id="mrow"><img class="poster" id="mimg" alt=""><div class="qr" id="mqr"><img id="mqrimg" alt="QR code"><span id="mqrlbl"></span></div></div><div class="name" id="mname"></div><div class="info" id="minfo"></div></div>
+<div class="panel" id="side"><img id="logo" alt="Bracebridge Hall" src="https://static.wixstatic.com/media/c00b72_1ae90826052540449137dd100688e760~mv2.png"><h2>COMING UP</h2><div class="row" id="srow"><img class="poster" id="simg" alt=""><div class="qr" id="sqr"><img id="sqrimg" alt="QR code"><span id="sqrlbl"></span></div></div><div class="name" id="sname"></div><div class="info" id="sinfo"></div></div>
 </div>
 <script>
 const TZ="America/Toronto", $=id=>document.getElementById(id);
@@ -27,7 +33,10 @@ const fmt=(d,o)=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,...o}).format(d);
 const day=d=>fmt(new Date(d.getTime()-3*36e5),{year:"numeric",month:"2-digit",day:"2-digit"});
 const when=e=>day(new Date(e.start))<day(new Date())?"Now through "+fmt(new Date(e.end),{month:"short",day:"numeric"}):fmt(new Date(e.start),{weekday:"short",month:"short",day:"numeric"})+"  |  "+fmt(new Date(e.start),{hour:"numeric",minute:"2-digit"});
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`scale(${s})`}
-function show(p,e){$(p+"img").src=e.image||"";$(p+"name").textContent=e.name;$(p+"info").textContent=when(e)+(e.price?"  |  "+e.price:"")}
+function show(p,e){$(p+"img").src=e.image||"";
+ const q=!!e.qr;$(p+"row").classList.toggle("hasqr",q);
+ if(q){$(p+"qrimg").src=e.qr;$(p+"qrlbl").textContent=/^Tickets/.test(e.price||"")?"SCAN FOR TICKETS":"SCAN FOR DETAILS"}
+$(p+"name").textContent=e.name;$(p+"info").textContent=when(e)+(e.price?"  |  "+e.price:"")}
 function render(){
  const now=new Date(new URLSearchParams(location.search).get("now")||Date.now());
  const live=events.filter(e=>new Date(e.end||e.start)>now);
@@ -37,7 +46,7 @@ function render(){
  const side=tonight&&rest.length?rest[i%rest.length]:null;
  document.body.classList.toggle("full",!side);
  $("head").textContent=tonight?"TONIGHT":hero?"COMING UP":"BRACEBRIDGE HALL";
- if(hero)show("m",hero);else{$("mimg").src=$("logo").src;$("mname").textContent="See you at the Hall";$("minfo").textContent="bbhall.ca"}
+ if(hero)show("m",hero);else{$("mrow").classList.remove("hasqr");$("mimg").src=$("logo").src;$("mname").textContent="See you at the Hall";$("minfo").textContent="bbhall.ca"}
  if(side)show("s",side);
 }
 async function load(){try{const r=await fetch("events.json?t="+Date.now());if(r.ok)events=(await r.json()).events}catch(e){}render()}
