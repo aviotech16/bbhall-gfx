@@ -7,24 +7,25 @@ body{background:#000;overflow:hidden;color:#fff;font-family:Poppins,Montserrat,A
  background:radial-gradient(circle,#c8892f 0%,transparent 65%);animation:drift 22s ease-in-out infinite alternate}
 .g2{left:900px;top:400px;background:radial-gradient(circle,#4a63c8 0%,transparent 65%);animation-duration:31s}
 @keyframes drift{to{transform:translate(380px,-220px)}}
-.panel{position:absolute;top:0;height:1080px;display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
-#main{left:0;width:1152px}#side{left:1152px;width:768px;border-left:4px solid #fff;background:rgba(0,0,0,.55)}
+.panel{position:absolute;top:0;height:100%;display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
+#safe{position:absolute}
+#main{left:0;width:60%}#side{left:60%;width:40%;border-left:4px solid #fff;background:rgba(0,0,0,.55)}
 h1{font-size:88px;letter-spacing:.12em;line-height:1.3}h2{font-size:50px}
-.row{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:30px;margin:12px 0}
-.poster{flex:1 1 0;min-width:0;height:100%;object-fit:contain}
-.qr{order:-1;align-self:flex-end;flex:none;display:none;flex-direction:column;align-items:center;gap:12px;font-weight:700;letter-spacing:.06em;margin-left:10px}
+.row{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:40px;margin:12px 0}
+.poster{flex:0 1 auto;min-width:0;height:100%;width:auto;max-width:100%;object-fit:contain}
+.qr{order:-1;align-self:flex-end;flex:none;display:none;flex-direction:column;align-items:center;gap:12px;font-weight:700;letter-spacing:.06em}
 .qr img{display:block;background:#fff;border-radius:12px}
-#main .qr{width:340px;font-size:30px}#main .qr img{width:340px;height:340px}
-#side .qr{width:210px;font-size:20px}#side .qr img{width:210px;height:210px}
+#main .qr{width:380px;font-size:32px}#main .qr img{width:380px;height:380px}
+#side .qr{width:230px;font-size:21px}#side .qr img{width:230px;height:230px}
 .hasqr .qr{display:flex}
 .name{font-size:44px;font-weight:700;line-height:1.2;max-height:106px;overflow:hidden}
 .info{font-size:36px;margin-top:6px}#logo{height:160px}
-.full #main{width:1920px}.full #side{display:none}
+.full #main{width:100%}.full #side{display:none}
 </style></head><body>
 <div id="stage"><div class="glow"></div><div class="glow g2"></div>
-<div class="panel" id="main"><h1 id="head"></h1><div class="row" id="mrow"><img class="poster" id="mimg" alt=""><div class="qr" id="mqr"><img id="mqrimg" alt="QR code"><span id="mqrlbl"></span></div></div><div class="name" id="mname"></div><div class="info" id="minfo"></div></div>
+<div id="safe"><div class="panel" id="main"><h1 id="head"></h1><div class="row" id="mrow"><img class="poster" id="mimg" alt=""><div class="qr" id="mqr"><img id="mqrimg" alt="QR code"><span id="mqrlbl"></span></div></div><div class="name" id="mname"></div><div class="info" id="minfo"></div></div>
 <div class="panel" id="side"><img id="logo" alt="Bracebridge Hall" src="https://static.wixstatic.com/media/c00b72_1ae90826052540449137dd100688e760~mv2.png"><h2>COMING UP</h2><div class="row" id="srow"><img class="poster" id="simg" alt=""><div class="qr" id="sqr"><img id="sqrimg" alt="QR code"><span id="sqrlbl"></span></div></div><div class="name" id="sname"></div><div class="info" id="sinfo"></div></div>
-</div>
+</div></div>
 <script>
 const TZ="America/Toronto", $=id=>document.getElementById(id);
 let events=[], i=0;
@@ -32,6 +33,9 @@ const fmt=(d,o)=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,...o}).format(d);
 // The "business day" rolls over at 3 a.m.
 const day=d=>fmt(new Date(d.getTime()-3*36e5),{year:"numeric",month:"2-digit",day:"2-digit"});
 const when=e=>day(new Date(e.start))<day(new Date())?"Now through "+fmt(new Date(e.end),{month:"short",day:"numeric"}):fmt(new Date(e.start),{weekday:"short",month:"short",day:"numeric"})+"  |  "+fmt(new Date(e.start),{hour:"numeric",minute:"2-digit"});
+// Safe area (px of the 1920x1080 picture): left,top,right,bottom. Tune with ?safe=130,40,40,40
+const SAFE=(new URLSearchParams(location.search).get("safe")||"130,40,40,40").split(",").map(Number);
+function area(){const [l,t,r,b]=SAFE,e=$("safe").style;e.left=l+"px";e.top=t+"px";e.width=(1920-l-r)+"px";e.height=(1080-t-b)+"px"}
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`scale(${s})`}
 function show(p,e){$(p+"img").src=e.image||"";
  const q=!!e.qr;$(p+"row").classList.toggle("hasqr",q);
@@ -50,6 +54,6 @@ function render(){
  if(side)show("s",side);
 }
 async function load(){try{const r=await fetch("events.json?t="+Date.now());if(r.ok)events=(await r.json()).events}catch(e){}render()}
-addEventListener("resize",fit);fit();load();
+addEventListener("resize",fit);area();fit();load();
 setInterval(()=>{i++;render()},8000);setInterval(load,10*60*1000);
 </script></body></html>
