@@ -49,7 +49,7 @@ function render(){
  const hero=tonight||rest[i%rest.length];
  const side=tonight&&rest.length?rest[i%rest.length]:null;
  document.body.classList.toggle("full",!side);
- $("head").textContent=tonight?"TONIGHT":hero?"COMING UP":"BRACEBRIDGE HALL";
+ $("head").textContent=tonight?"TONIGHT":hero?"UPCOMING SHOWS":"BRACEBRIDGE HALL";
  if(hero)show("m",hero);else{$("mrow").classList.remove("hasqr");$("mimg").src=$("logo").src;$("mname").textContent="See you at the Hall";$("minfo").textContent="bbhall.ca"}
  if(side)show("s",side);
 }
