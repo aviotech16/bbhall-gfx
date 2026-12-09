@@ -2,10 +2,34 @@
  "takeovers": [
   {
    "name": "Mix Tape Music Bingo & Trivia (tonight)",
-   "title": "TONIGHT",
    "image": "takeover-mixtape-2026-12-09.jpg",
    "start": "2026-12-09T16:00:00-05:00",
-   "end": "2026-12-09T22:00:00-05:00"
+   "end": "2026-12-09T22:00:00-05:00",
+   "layout": "split",
+   "aspect": 0.5625,
+   "lines": [
+    {
+     "t": "TONIGHT!",
+     "c": "#ffd23f",
+     "s": 150
+    },
+    {
+     "t": "MIXTAPE",
+     "c": "#ff8a1f",
+     "s": 118
+    },
+    {
+     "t": "MUSIC BINGO",
+     "c": "#ffd23f",
+     "s": 118
+    },
+    {
+     "t": "TRIVIA",
+     "c": "#ff8a1f",
+     "s": 118
+    }
+   ],
+   "sub": "7:00 PM Start"
   },
   {
    "name": "Hallmark Christmas Music Bingo & Trivia",
